@@ -314,6 +314,10 @@
       document.getElementById("pmPrice").textContent = `Selected Fee: ${formatPrice(v.price)}`;
     }
 
+   function updateCartCount() {
+      const el = document.getElementById("cartCount");
+      if (el) el.textContent = cart.length;
+    }
     function openProduct(id) {
       currentProduct = PRODUCTS.find(p => p.id === id);
       const isResearch = currentProduct.id === "res-permit";
@@ -364,27 +368,30 @@
 
     function completeMockPayment() {
       const caseId = "ISCR-" + Math.floor(100000 + Math.random() * 900000);
-      const summary = cart.map(i => {
-        if (i.id === "res-permit") {
-          return `- ${i.title} [${i.appType}] | Tier: ${i.variant} | PI: ${i.applicant || "N/A"} | Project: ${i.appTitle || "N/A"} | Files: ${i.files.length ? i.files.join(", ") : "None"}`;
-        }
-        if (i.id === "sym-permit") {
-          return `- ${i.title} | Purpose: ${i.symPurpose} | Ref/Dates: ${i.note || "N/A"}`;
-        }
-        return `- ${i.title} (${i.variant}) | Ref/Date: ${i.note || "N/A"}`;
-      }).join("\n");
+      const summary = cart.map(i =>
+        i.id === "res-permit"
+          ? `- ${i.title} [${i.appType}] | Requested: ${i.variant} | PI: ${i.applicant || "N/A"} | Files: ${i.files.join(", ") || "None"}`
+          : i.id === "sym-permit"
+          ? `- ${i.title} | ${i.symPurpose} | Ref: ${i.note || "N/A"}`
+          : `- ${i.title} (${i.variant})`
+      ).join("\n");
 
       document.getElementById("deskEmailPreview").textContent =
-`TO: iscr@nichbelize.org (Research) / iscrnich@nichbelize.org (National Symbols)
-SUBJECT: [AUTOMATED INTAKE] ${caseId} — Staged for Officer Review
+`CASE ID: ${caseId}
+STATUS: Pending Eligibility & Discount Review (5 business days)
+
+TO: iscr@nichbelize.org / iscrnich@nichbelize.org
+SUBJECT: [GATE 1 INTAKE] ${caseId} — Verify Eligibility Before Payment
 
 ${summary}
 
-NEXT ACTION: Verify attachments & eligibility -> Confirm determination/payment -> Issue approval or MOU.`;
+APPLICANT NOTICE: No payment is charged today. Within 5 business days, ISCR will email you a direct link tied to ${caseId} unlocking the verified fee (BZ $200 / $400) if eligible.
+
+DEMO UNLOCK LINK: https://ticketing.nichbelize.org/pay?case=${caseId}`;
 
       document.getElementById("bankStep").style.display = "none";
       document.getElementById("receiptStep").style.display = "block";
-      document.getElementById("routeIndicator").textContent = "View: Automated Desk Digest";
+      document.getElementById("routeIndicator").textContent = "View: Gate 1 Submitted (Payment Locked)";
     }
 
     function removeItem(idx) {
