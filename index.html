@@ -392,7 +392,7 @@
             </div>
           </article>
         `;
-      }).join("");
+      }).join("\n");
     }
 
     function renderDownloads(productId) {
@@ -514,7 +514,7 @@
               <button class="btn btn-outline" style="padding:4px 8px;" onclick="removeItem(${idx})">Remove</button>
             </div>
           `;
-        }).join("");
+        }).join("\n");
       }
       const total = cart.reduce((s, i) => s + Number(i.price || 0), 0).toFixed(2);
       document.getElementById("cartTotal").textContent = total;
@@ -540,8 +540,7 @@
   PDF Packet: ${i.pdfPacket}`;
         }
         return `- ${i.title} (${i.variant})`;
-     }).join("\n");
-");
+      }).join("\n");
 
       const hasPaidFee = cart.some(i => Number(i.price || 0) > 0);
       document.getElementById("receiptHeading").textContent = "Gate 1 Case Logged (Payment Locked)";
