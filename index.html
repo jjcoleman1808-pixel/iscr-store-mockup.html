@@ -540,7 +540,7 @@
   PDF Packet: ${i.pdfPacket}`;
         }
         return `- ${i.title} (${i.variant})`;
-      }).join("
+     }).join("\n");
 ");
 
       const hasPaidFee = cart.some(i => Number(i.price || 0) > 0);
