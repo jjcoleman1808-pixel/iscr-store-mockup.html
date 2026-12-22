@@ -157,21 +157,22 @@
             • <strong>Section C:</strong> Everything else — proof of funding/budget, consent model, CV, ID &amp; supporting docs
           </div>
         </div>
+
         <div id="approvedCaseBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
-        <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; cursor:pointer;">
-          <input type="checkbox" id="hasApprovedCase" onchange="toggleApprovedCaseBranch()" style="width:auto;" />
-          I have an approved Case ID (skip Gate 1 upload &amp; go to checkout)
-        </label>
-        <div id="approvedCaseFields" style="display:none; margin-top:10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
-          <div class="field" style="margin-bottom:8px;">
-            <label for="approvedCaseInput">Approved Case ID</label>
-            <input id="approvedCaseInput" type="text" placeholder="e.g., ISCR-980419" />
+          <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; cursor:pointer;">
+            <input type="checkbox" id="hasApprovedCase" onchange="toggleApprovedCaseBranch()" style="width:auto;" />
+            I have an approved Case ID (skip Gate 1 upload &amp; go to checkout)
+          </label>
+          <div id="approvedCaseFields" style="display:none; margin-top:10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
+            <div class="field" style="margin-bottom:8px;">
+              <label for="approvedCaseInput">Approved Case ID</label>
+              <input id="approvedCaseInput" type="text" placeholder="e.g., ISCR-980419" />
+            </div>
+            <button type="button" class="btn btn-accent" onclick="jumpToApprovedCheckout()">
+              Continue to Belize Bank Checkout &rarr;
+            </button>
           </div>
-          <button type="button" class="btn btn-accent" onclick="jumpToApprovedCheckout()">
-            Continue to Belize Bank Checkout →
-          </button>
         </div>
-      </div>
       </div>
 
       <!-- National Symbols Intake (Transposed Gate 1 + PDF-only + Sensitization) -->
@@ -339,10 +340,7 @@
     let currentCaseId = null;
 
     function triggerPlaceholderPdfDownload(filename, title) {
-      const content = `%PDF-1.4
-1 0 obj << /Type /Catalog >> endobj
-% Mockup placeholder for ${title} (${filename}). Replace with live NICH PDF URL.
-%%EOF`;
+      const content = `%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n% Mockup placeholder for ${title} (${filename}). Replace with live NICH PDF URL.\n%%EOF`;
       const blob = new Blob([content], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -454,9 +452,6 @@
         variant: v.label,
         price: v.price,
         note: `Approved Case ID: ${caseId}`
-        document.getElementById("hasApprovedCase").checked = false;
-      document.getElementById("approvedCaseInput").value = "";
-      toggleApprovedCaseBranch();
       }];
       updateCartCount();
       closeModals();
@@ -467,7 +462,7 @@
       document.getElementById("routeIndicator").textContent = `View: Gate 2 Checkout (${currentCaseId})`;
       document.getElementById("cartModal").classList.add("open");
     }
-```[cite: 16]
+
     function openProduct(id) {
       currentProduct = PRODUCTS.find(p => p.id === id);
       if (!currentProduct) return;
@@ -491,6 +486,9 @@
       document.getElementById("appTitle").value = "";
       document.getElementById("appApplicant").value = "";
       document.getElementById("pdfPacket").value = "";
+      document.getElementById("hasApprovedCase").checked = false;
+      document.getElementById("approvedCaseInput").value = "";
+      toggleApprovedCaseBranch();
       document.getElementById("symApplicant").value = "";
       document.getElementById("symPdfPacket").value = "";
 
@@ -561,7 +559,7 @@
             <div class="cart-item">
               <div>
                 <strong>${item.title}</strong><br/>
-                <span class="meta">${item.variant}${detail}${item.note ? ` · Prev #/Ref: ${item.note}` : ""}</span>
+                <span class="meta">${item.variant}${detail}${item.note ? ` · ${item.note}` : ""}</span>
               </div>
               <button class="btn btn-outline" style="padding:4px 8px;" onclick="removeItem(${idx})">Remove</button>
             </div>
@@ -584,12 +582,10 @@
       currentCaseId = "ISCR-" + Math.floor(100000 + Math.random() * 900000);
       const summary = cart.map(i => {
         if (i.id === "res-permit") {
-          return `- ${i.title} [${i.appType}] | Tier: ${i.variant} | PI/Co-PI: ${i.applicant || "N/A"} | Prev Permit: ${i.note || "N/A"}
-  PDF Packet (Sections A–C incl. Part E): ${i.pdfPacket}`;
+          return `- ${i.title} [${i.appType}] | Tier: ${i.variant} | PI/Co-PI: ${i.applicant || "N/A"} | Prev Permit: ${i.note || "N/A"}\n  PDF Packet (Sections A–C incl. Part E): ${i.pdfPacket}`;
         }
         if (i.id === "sym-permit") {
-          return `- ${i.title} | Purpose: ${i.symPurpose} | Applicant: ${i.symApplicant || "N/A"} | Prev Licence/Ref: ${i.note || "N/A"}
-  PDF Packet: ${i.pdfPacket}`;
+          return `- ${i.title} | Purpose: ${i.symPurpose} | Applicant: ${i.symApplicant || "N/A"} | Prev Licence/Ref: ${i.note || "N/A"}\n  PDF Packet: ${i.pdfPacket}`;
         }
         return `- ${i.title} (${i.variant})`;
       }).join("\n");
@@ -645,8 +641,31 @@ STATUS: Payment Confirmed (Simulated) — Ready for Final Determination & MOU/Ap
       document.getElementById("routeIndicator").textContent = "View: ISCR Catalog";
     }
 
+    function checkGate2QueryLink() {
+      const params = new URLSearchParams(window.location.search);
+      const caseParam = params.get("case");
+      const feeParam = Number(params.get("fee"));
+      if (!caseParam || ![200, 400].includes(feeParam)) return;
+
+      currentCaseId = caseParam;
+      cart = [{
+        id: "res-permit",
+        title: "Research Permit Application & Fee (Approved Gate 2)",
+        variant: feeParam === 200 ? "First-Time Individual Belizean (Discounted)" : "Standard / Non-National Fee",
+        price: feeParam
+      }];
+      updateCartCount();
+      document.getElementById("bankTotal").textContent = feeParam.toFixed(2);
+      document.getElementById("cartStep").style.display = "none";
+      document.getElementById("receiptStep").style.display = "none";
+      document.getElementById("bankStep").style.display = "block";
+      document.getElementById("routeIndicator").textContent = `View: Gate 2 Unlocked (${currentCaseId})`;
+      document.getElementById("cartModal").classList.add("open");
+    }
+
     renderTabs();
     renderCatalog();
+    checkGate2QueryLink();
   </script>
 </body>
 </html>
