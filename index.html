@@ -114,6 +114,7 @@
         <label for="pmVariant">Select Tier / Option</label>
         <select id="pmVariant"></select>
       </div>
+      <p id="pmPrice" style="font-weight:700; color:#9e1b24; margin:6px 0 12px;"></p>
       <div class="field" id="pmDateField">
         <label for="pmDate">Preferred Date / Permit Reference (Optional)</label>
         <input id="pmDate" type="text" placeholder="e.g., 2027-03-15 or ISCR/H/2/205" />
@@ -236,15 +237,28 @@
       }).join("");
     }
 
+    function formatPrice(price) {
+      return Number(price) === 0 ? "Free (BZD $0.00)" : `BZD $${Number(price).toFixed(2)}`;
+    }
+
+    function updateModalPrice() {
+      const idx = Number(document.getElementById("pmVariant").value);
+      const v = currentProduct.variants[idx];
+      document.getElementById("pmPrice").textContent = `Selected Fee: ${formatPrice(v.price)}`;
+    }
+
     function openProduct(id) {
       currentProduct = PRODUCTS.find(p => p.id === id);
       document.getElementById("pmTitle").textContent = currentProduct.title;
       document.getElementById("pmDesc").textContent = currentProduct.desc;
-      document.getElementById("pmVariant").innerHTML = currentProduct.variants
+      const select = document.getElementById("pmVariant");
+      select.innerHTML = currentProduct.variants
         .map((v, i) => `<option value="${i}">${v.label}</option>`).join("");
+      select.onchange = updateModalPrice;
+      updateModalPrice();
       document.getElementById("pmDate").value = "";
       document.getElementById("pmAddBtn").onclick = () => {
-        const v = currentProduct.variants[Number(document.getElementById("pmVariant").value)];
+        const v = currentProduct.variants[Number(select.value)];
         const note = document.getElementById("pmDate").value.trim();
         cart.push({ title: currentProduct.title, variant: v.label, price: v.price, note });
         updateCartCount();
