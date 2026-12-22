@@ -157,6 +157,21 @@
             • <strong>Section C:</strong> Everything else — proof of funding/budget, consent model, CV, ID &amp; supporting docs
           </div>
         </div>
+        <div id="approvedCaseBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="hasApprovedCase" onchange="toggleApprovedCaseBranch()" style="width:auto;" />
+          I have an approved Case ID (skip Gate 1 upload &amp; go to checkout)
+        </label>
+        <div id="approvedCaseFields" style="display:none; margin-top:10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:10px;">
+          <div class="field" style="margin-bottom:8px;">
+            <label for="approvedCaseInput">Approved Case ID</label>
+            <input id="approvedCaseInput" type="text" placeholder="e.g., ISCR-980419" />
+          </div>
+          <button type="button" class="btn btn-accent" onclick="jumpToApprovedCheckout()">
+            Continue to Belize Bank Checkout →
+          </button>
+        </div>
+      </div>
       </div>
 
       <!-- National Symbols Intake (Transposed Gate 1 + PDF-only + Sensitization) -->
@@ -416,6 +431,43 @@
       });
     }
 
+    function toggleApprovedCaseBranch() {
+      const checked = document.getElementById("hasApprovedCase")?.checked;
+      document.getElementById("approvedCaseFields").style.display = checked ? "block" : "none";
+      const fileField = document.getElementById("pdfPacket")?.closest(".field");
+      if (fileField) fileField.style.display = checked ? "none" : "block";
+      document.getElementById("pmAddBtn").style.display = checked ? "none" : "inline-block";
+    }
+
+    function jumpToApprovedCheckout() {
+      const caseId = document.getElementById("approvedCaseInput")?.value.trim();
+      if (!caseId) {
+        alert("Please enter your ISCR-approved Case ID to continue.");
+        return;
+      }
+      const idx = Number(document.getElementById("pmVariant")?.value || 0);
+      const v = currentProduct.variants[idx] || currentProduct.variants[0];
+      currentCaseId = caseId;
+      cart = [{
+        id: currentProduct.id,
+        title: currentProduct.title,
+        variant: v.label,
+        price: v.price,
+        note: `Approved Case ID: ${caseId}`
+        document.getElementById("hasApprovedCase").checked = false;
+      document.getElementById("approvedCaseInput").value = "";
+      toggleApprovedCaseBranch();
+      }];
+      updateCartCount();
+      closeModals();
+      document.getElementById("bankTotal").textContent = Number(v.price).toFixed(2);
+      document.getElementById("cartStep").style.display = "none";
+      document.getElementById("receiptStep").style.display = "none";
+      document.getElementById("bankStep").style.display = "block";
+      document.getElementById("routeIndicator").textContent = `View: Gate 2 Checkout (${currentCaseId})`;
+      document.getElementById("cartModal").classList.add("open");
+    }
+```[cite: 16]
     function openProduct(id) {
       currentProduct = PRODUCTS.find(p => p.id === id);
       if (!currentProduct) return;
